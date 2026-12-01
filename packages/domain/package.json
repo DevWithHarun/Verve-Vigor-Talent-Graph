@@ -1,0 +1,24 @@
+{
+  "name": "@workspace/domain",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./attributes": "./src/attributes/attributes.ts",
+    "./csi": "./src/csi/calculate-csi.ts",
+    "./positions": "./src/positions.ts",
+    "./rating": "./src/rating/calculate-rating.ts",
+    "./roles": "./src/roles.ts",
+    "./verification": "./src/verification/levels.ts"
+  },
+  "scripts": {
+    "test": "node --import tsx --test src/**/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}

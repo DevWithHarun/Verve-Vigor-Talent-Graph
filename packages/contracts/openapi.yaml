@@ -1,0 +1,1376 @@
+openapi: 3.0.0
+info:
+  title: Talent Graph API
+  version: 0.1.0
+  description: HTTP API contracts for Talent Graph.
+servers:
+  - url: /api
+    description: API base path
+components:
+  schemas:
+    Announcement:
+      type: object
+      properties:
+        clubId:
+          type: string
+          minLength: 1
+        teamId:
+          type: string
+          minLength: 1
+        audience:
+          type: string
+          enum:
+            - club
+            - team
+            - users
+        text:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        source:
+          type: string
+          minLength: 1
+        sourceId:
+          type: string
+          minLength: 1
+        userIds:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          maxItems: 500
+      required:
+        - clubId
+        - audience
+        - text
+        - source
+    ApiErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+        issues:
+          type: array
+          items:
+            nullable: true
+        inviteId:
+          type: string
+    AuthLoginResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          enum:
+            - true
+        message:
+          type: string
+        user:
+          type: object
+          properties:
+            email:
+              type: string
+            role:
+              type: string
+          required:
+            - email
+            - role
+      required:
+        - ok
+        - message
+        - user
+    CallUp:
+      type: object
+      properties:
+        fixtureId:
+          type: string
+          minLength: 1
+        userIds:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          minItems: 1
+          maxItems: 11
+        text:
+          type: string
+          minLength: 1
+          maxLength: 2000
+      required:
+        - fixtureId
+        - userIds
+        - text
+    Club:
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+        name:
+          type: string
+          minLength: 2
+        country:
+          type: string
+          minLength: 2
+        status:
+          type: string
+          enum:
+            - active
+            - pending
+          default: active
+      required:
+        - id
+        - name
+    ConversationAction:
+      type: object
+      properties:
+        conversationId:
+          type: string
+          minLength: 1
+        action:
+          type: string
+          enum:
+            - accept
+            - decline
+            - block
+        reportReason:
+          type: string
+          minLength: 1
+          maxLength: 500
+      required:
+        - conversationId
+        - action
+    ConversationIdResponse:
+      type: object
+      properties:
+        conversationId:
+          type: string
+      required:
+        - conversationId
+    CreateAthleteInput:
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+        name:
+          type: string
+          minLength: 2
+        email:
+          type: string
+          format: email
+        clubId:
+          type: string
+        status:
+          type: string
+          enum:
+            - active
+            - pending
+            - inactive
+          default: active
+      required:
+        - id
+        - name
+    CreateConversation:
+      type: object
+      properties:
+        recipientId:
+          type: string
+          minLength: 1
+        clubId:
+          type: string
+          minLength: 1
+        teamId:
+          type: string
+          minLength: 1
+        type:
+          type: string
+          enum:
+            - direct
+            - team
+            - announcement
+            - request
+        text:
+          type: string
+          minLength: 1
+          maxLength: 500
+      required:
+        - clubId
+        - type
+    CreateTeam:
+      type: object
+      properties:
+        clubId:
+          type: string
+          minLength: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+      required:
+        - clubId
+        - name
+    CreateVerificationRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+        athleteId:
+          type: string
+          minLength: 1
+        type:
+          type: string
+          enum:
+            - adult
+            - minor
+        status:
+          type: string
+          enum:
+            - pending
+            - approved
+            - rejected
+          default: pending
+        requestedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - athleteId
+        - type
+    HealthStatus:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        service:
+          type: string
+        timestamp:
+          type: string
+        status:
+          type: string
+      required:
+        - ok
+        - service
+        - timestamp
+        - status
+    ItemResponse:
+      type: object
+      properties:
+        item:
+          nullable: true
+        message:
+          type: string
+    ItemsResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            nullable: true
+        total:
+          type: number
+      required:
+        - items
+        - total
+    JsonObject:
+      type: object
+      additionalProperties:
+        nullable: true
+    LoginInput:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+      required:
+        - email
+        - password
+    OkResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+      required:
+        - ok
+    Player:
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+        fullName:
+          type: string
+          minLength: 2
+        position:
+          type: string
+          minLength: 2
+        clubId:
+          type: string
+        status:
+          type: string
+          enum:
+            - draft
+            - active
+            - verified
+          default: draft
+      required:
+        - id
+        - fullName
+        - position
+    PublishAthleteProfile:
+      type: object
+      properties:
+        isPublished:
+          type: boolean
+    ReadConversation:
+      type: object
+      properties:
+        conversationId:
+          type: string
+          minLength: 1
+      required:
+        - conversationId
+    SendMessage:
+      type: object
+      properties:
+        conversationId:
+          type: string
+          minLength: 1
+        text:
+          type: string
+          minLength: 1
+          maxLength: 2000
+      required:
+        - conversationId
+        - text
+    SoftDeleteMessage:
+      type: object
+      properties:
+        conversationId:
+          type: string
+          minLength: 1
+        messageId:
+          type: string
+          minLength: 1
+      required:
+        - conversationId
+        - messageId
+    SquadInvitation:
+      type: object
+      properties:
+        clubId:
+          type: string
+          minLength: 1
+          maxLength: 150
+        playerName:
+          type: string
+          minLength: 2
+          maxLength: 100
+        position:
+          type: string
+          enum:
+            - GK
+            - DEF
+            - MID
+            - WNG
+            - FWD
+            - STR
+        age:
+          type: integer
+          minimum: 1
+          maximum: 100
+        phone:
+          type: string
+          minLength: 7
+          maxLength: 24
+        guardianPhone:
+          type: string
+          maxLength: 24
+          default: ""
+        email:
+          anyOf:
+            - type: string
+              format: email
+            - type: string
+              enum:
+                - ""
+          default: ""
+        teamName:
+          type: string
+          minLength: 1
+          maxLength: 100
+      required:
+        - clubId
+        - playerName
+        - position
+        - age
+        - phone
+        - teamName
+      description: For players under 18, guardianPhone is required.
+    SquadInvitationResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        inviteId:
+          type: string
+        inviteUrl:
+          type: string
+          format: uri
+        smsStatus:
+          type: string
+          enum:
+            - sent
+      required:
+        - success
+        - inviteId
+        - inviteUrl
+        - smsStatus
+    TeamCreatedResponse:
+      type: object
+      properties:
+        teamId:
+          type: string
+        conversationId:
+          type: string
+      required:
+        - teamId
+        - conversationId
+    UpdateAthleteProfile:
+      type: object
+      properties:
+        firstName:
+          type: string
+        middleName:
+          type: string
+        lastName:
+          type: string
+        preferredName:
+          type: string
+        dob:
+          type: string
+        gender:
+          type: string
+        nationality:
+          type: string
+        residenceCountry:
+          type: string
+        city:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        languages:
+          type: string
+        bio:
+          type: string
+        sport:
+          type: string
+        primaryPosition:
+          type: string
+        secondaryPosition:
+          type: string
+        preferredFoot:
+          type: string
+        playingStyle:
+          type: string
+        currentLevel:
+          type: string
+        currentClub:
+          type: string
+        currentTeam:
+          type: string
+        jerseyNumber:
+          type: string
+        sportingStatus:
+          type: string
+        isPublished:
+          type: boolean
+        publishedAt:
+          type: string
+  parameters: {}
+paths:
+  /auth/login:
+    post:
+      tags:
+        - auth
+      summary: Log in
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthLoginResponse"
+        "400":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+  /health:
+    get:
+      tags:
+        - health
+      summary: Health check
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /athletes:
+    get:
+      tags:
+        - athletes
+      summary: List athletes
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ItemsResponse"
+    post:
+      tags:
+        - athletes
+      summary: Create an athlete
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAthleteInput"
+      responses:
+        "201":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ItemResponse"
+        "400":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+  /athletes/{id}:
+    get:
+      tags:
+        - athletes
+      summary: Get an athlete
+      parameters:
+        - schema:
+            type: string
+          required: true
+          name: id
+          in: path
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ItemResponse"
+        "404":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+    patch:
+      tags:
+        - athletes
+      summary: Update an athlete profile
+      parameters:
+        - schema:
+            type: string
+          required: true
+          name: id
+          in: path
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAthleteProfile"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ItemResponse"
+        "400":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+    put:
+      tags:
+        - athletes
+      summary: Replace an athlete profile
+      parameters:
+        - schema:
+            type: string
+          required: true
+          name: id
+          in: path
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAthleteProfile"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ItemResponse"
+        "400":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+  /athletes/{id}/publish:
+    post:
+      tags:
+        - athletes
+      summary: Publish an athlete profile
+      parameters:
+        - schema:
+            type: string
+          required: true
+          name: id
+          in: path
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PublishAthleteProfile"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JsonObject"
+    patch:
+      tags:
+        - athletes
+      summary: Update athlete publication state
+      parameters:
+        - schema:
+            type: string
+          required: true
+          name: id
+          in: path
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PublishAthleteProfile"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JsonObject"
+  /athletes/{id}/career:
+    get:
+      tags:
+        - athletes
+      summary: Get an athlete career profile
+      parameters:
+        - schema:
+            type: string
+          required: true
+          name: id
+          in: path
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ItemResponse"
+    put:
+      tags:
+        - athletes
+      summary: Update an athlete career profile
+      parameters:
+        - schema:
+            type: string
+          required: true
+          name: id
+          in: path
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties:
+                nullable: true
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JsonObject"
+    post:
+      tags:
+        - athletes
+      summary: Update an athlete career profile
+      parameters:
+        - schema:
+            type: string
+          required: true
+          name: id
+          in: path
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties:
+                nullable: true
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JsonObject"
+  /athletes/{id}/career/timeline:
+    post:
+      tags:
+        - athletes
+      summary: Add a career timeline entry
+      parameters:
+        - schema:
+            type: string
+          required: true
+          name: id
+          in: path
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties:
+                nullable: true
+      responses:
+        "201":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JsonObject"
+  /athletes/{id}/career/transfers:
+    post:
+      tags:
+        - athletes
+      summary: Add a career transfer
+      parameters:
+        - schema:
+            type: string
+          required: true
+          name: id
+          in: path
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties:
+                nullable: true
+      responses:
+        "201":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JsonObject"
+  /athletes/{id}/career/achievements:
+    post:
+      tags:
+        - athletes
+      summary: Add a career achievement
+      parameters:
+        - schema:
+            type: string
+          required: true
+          name: id
+          in: path
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties:
+                nullable: true
+      responses:
+        "201":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JsonObject"
+  /players:
+    get:
+      tags:
+        - players
+      summary: List players
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ItemsResponse"
+    post:
+      tags:
+        - players
+      summary: Create a player
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Player"
+      responses:
+        "201":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ItemResponse"
+        "400":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+  /players/{id}:
+    get:
+      tags:
+        - players
+      summary: Get a player
+      parameters:
+        - schema:
+            type: string
+          required: true
+          name: id
+          in: path
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ItemResponse"
+        "404":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+  /clubs:
+    get:
+      tags:
+        - clubs
+      summary: List clubs
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ItemsResponse"
+    post:
+      tags:
+        - clubs
+      summary: Create a club
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Club"
+      responses:
+        "201":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ItemResponse"
+        "400":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+  /verification/requests:
+    get:
+      tags:
+        - verification
+      summary: List verification requests
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ItemsResponse"
+    post:
+      tags:
+        - verification
+      summary: Create a verification request
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateVerificationRequest"
+      responses:
+        "201":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ItemResponse"
+        "400":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+  /squad-invitations:
+    post:
+      tags:
+        - squad-invitations
+      summary: Invite a squad player
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SquadInvitation"
+      responses:
+        "201":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SquadInvitationResponse"
+        "400":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "401":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "403":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "500":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "502":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+  /messaging/teams:
+    get:
+      tags:
+        - messaging
+      summary: List messaging teams
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JsonObject"
+    post:
+      tags:
+        - messaging
+      summary: Create a messaging team
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTeam"
+      responses:
+        "201":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamCreatedResponse"
+        "400":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "401":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "403":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "409":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+  /messaging/conversations:
+    get:
+      tags:
+        - messaging
+      summary: List conversations
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JsonObject"
+    post:
+      tags:
+        - messaging
+      summary: Create a conversation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateConversation"
+      responses:
+        "201":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConversationIdResponse"
+        "400":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "401":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "403":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "429":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+  /messaging/conversations/{conversationId}:
+    get:
+      tags:
+        - messaging
+      summary: Get a conversation and its messages
+      parameters:
+        - schema:
+            type: string
+          required: true
+          name: conversationId
+          in: path
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JsonObject"
+  /messaging/conversations/read:
+    post:
+      tags:
+        - messaging
+      summary: Mark a conversation as read
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReadConversation"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+        "400":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "401":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "403":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "404":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+  /messaging/contacts:
+    get:
+      tags:
+        - messaging
+      summary: List messaging contacts
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JsonObject"
+  /messaging/messages:
+    post:
+      tags:
+        - messaging
+      summary: Send a message
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMessage"
+      responses:
+        "201":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+        "400":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "401":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "403":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "404":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+  /messaging/requests/action:
+    post:
+      tags:
+        - messaging
+      summary: Respond to a conversation request
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConversationAction"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+        "400":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "401":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "403":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "404":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+  /messaging/messages/delete:
+    post:
+      tags:
+        - messaging
+      summary: Delete a message
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SoftDeleteMessage"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+        "400":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "401":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "403":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "404":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+  /messaging/announcements:
+    post:
+      tags:
+        - messaging
+      summary: Create a club announcement
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Announcement"
+      responses:
+        "201":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConversationIdResponse"
+        "400":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "401":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "403":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+  /messaging/call-ups:
+    post:
+      tags:
+        - messaging
+      summary: Send a fixture call-up
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CallUp"
+      responses:
+        "201":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConversationIdResponse"
+        "400":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "401":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "403":
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"

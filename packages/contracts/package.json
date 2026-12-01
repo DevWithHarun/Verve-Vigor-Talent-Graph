@@ -1,0 +1,29 @@
+{
+  "name": "@workspace/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./openapi": "./openapi.yaml"
+  },
+  "scripts": {
+    "generate:openapi": "tsx src/generate-openapi.ts",
+    "codegen": "npm run generate:openapi && orval --config ./orval.config.ts",
+    "test": "node --import tsx --test src/**/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@asteasolutions/zod-to-openapi": "^7.3.4",
+    "@workspace/domain": "0.0.0",
+    "@workspace/messaging": "0.0.0",
+    "yaml": "^2.8.1",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "orval": "^8.23.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}

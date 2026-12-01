@@ -1,0 +1,181 @@
+.coach-dashboard-app {
+  --coach-bg: #f3f6f8;
+  --coach-card: #ffffff;
+  --coach-ink: #0b1b2b;
+  --coach-sub: #5b6b7a;
+  --coach-line: #e3eaef;
+  --coach-teal: #00b38f;
+  --coach-teal-dark: #08806b;
+  --coach-chip: #e6f7f3;
+  font-family: Manrope, system-ui, sans-serif;
+  color: var(--coach-ink);
+  background: var(--coach-bg);
+}
+
+.coach-dashboard-header,
+.coach-dashboard-nav,
+.coach-more-sheet {
+  border-color: var(--coach-line);
+  background-color: var(--coach-card);
+  color: var(--coach-ink);
+}
+
+.coach-dashboard-panel,
+.coach-dashboard-tile {
+  border: 1px solid var(--coach-line);
+  border-radius: 18px;
+  background: var(--coach-card);
+  color: var(--coach-ink);
+}
+
+.coach-dashboard-tile {
+  border-radius: 16px;
+  padding: 12px;
+}
+
+.coach-dashboard-hero {
+  border-radius: 24px;
+  background: linear-gradient(145deg, #0b2a3a, #0e4a50);
+  color: #ffffff;
+  padding: 18px;
+}
+
+.coach-dashboard-hero .coach-dashboard-muted {
+  color: #b7e3d9;
+}
+
+.coach-dashboard-tile b {
+  display: block;
+  margin: 2px 0;
+  font-size: 26px;
+}
+
+.coach-dashboard-hero .coach-dashboard-tile {
+  border: 0;
+  background: rgb(255 255 255 / 8%);
+  color: #ffffff;
+}
+
+.coach-dashboard-muted {
+  color: var(--coach-sub);
+}
+
+.coach-dashboard-chip {
+  border-radius: 20px;
+  background: var(--coach-chip);
+  color: var(--coach-teal-dark);
+}
+
+.coach-dashboard-action {
+  border: 0;
+  border-radius: 16px;
+  background: var(--coach-teal);
+  color: #032b23;
+}
+
+.coach-dashboard-app[data-theme='dark'] .coach-dashboard-hero .coach-dashboard-tile {
+  background: rgb(255 255 255 / 8%);
+}
+
+.coach-dashboard-app[data-theme='dark'] {
+  --coach-bg: #0a1218;
+  --coach-card: #111c25;
+  --coach-ink: #eaf2f6;
+  --coach-sub: #8fa2b1;
+  --coach-line: #1c2b37;
+  --coach-teal: #00b38f;
+  --coach-teal-dark: #2dd4b0;
+  --coach-chip: #0f2a27;
+}
+
+.coach-dashboard-app [class~="bg-[#0A0E1A]"] {
+  background-color: var(--coach-bg) !important;
+}
+
+.coach-dashboard-app [class*="bg-[#0A0E1A]"] {
+  background-color: var(--coach-bg) !important;
+}
+
+.coach-dashboard-app [class~="bg-[#0B2A3A]"] {
+  background-color: #0b2a3a !important;
+  color: #ffffff !important;
+}
+
+.coach-dashboard-app [class~="bg-[#111827]"],
+.coach-dashboard-app [class~="bg-[#111827]/95"] {
+  background-color: var(--coach-card) !important;
+}
+
+.coach-dashboard-app [class*="bg-[#111827]/"] {
+  background-color: color-mix(in srgb, var(--coach-card) 95%, transparent) !important;
+}
+
+.coach-dashboard-app [class*="bg-[#1C2333]"] {
+  background-color: var(--coach-bg) !important;
+}
+
+.coach-dashboard-app [class~="bg-[#00C853]"] {
+  background-color: var(--coach-teal) !important;
+}
+
+.coach-dashboard-app [class*="bg-[#00C853]/"] {
+  background-color: var(--coach-chip) !important;
+}
+
+.coach-dashboard-app [class~="text-white"] {
+  color: var(--coach-ink) !important;
+}
+
+.coach-dashboard-app .coach-dashboard-hero [class~="text-white"],
+.coach-dashboard-frame > .coach-dashboard-header [class~="bg-[#0B2A3A]"] {
+  color: #ffffff !important;
+}
+
+.coach-dashboard-app [class~="text-white"][class~="bg-red-500"],
+.coach-dashboard-app [class~="text-white"][class~="bg-red-600"],
+.coach-dashboard-app [class~="text-white"][class~="bg-blue-600"],
+.coach-dashboard-app [class~="text-white"][class~="bg-amber-500"] {
+  color: #ffffff !important;
+}
+
+.coach-dashboard-app [class~="text-[#94A3B8]"],
+.coach-dashboard-app [class~="text-[#475569]"],
+.coach-dashboard-app [class~="text-[#5B6B7A]"] {
+  color: var(--coach-sub) !important;
+}
+
+.coach-dashboard-app [class~="text-[#00C853]"],
+.coach-dashboard-app [class~="text-[#08806B]"] {
+  color: var(--coach-teal-dark) !important;
+}
+
+.coach-dashboard-app [class~="border-[#1E293B]"],
+.coach-dashboard-app [class~="border-[#E3EAEF]"] {
+  border-color: var(--coach-line) !important;
+}
+
+.coach-dashboard-app [class~="bg-[#E6F7F3]"] {
+  background-color: var(--coach-chip) !important;
+}
+
+.coach-dashboard-app [class*="border-[#00C853]"] {
+  border-color: var(--coach-teal) !important;
+}
+
+.coach-dashboard-app [class~="hover:text-white"]:hover {
+  color: var(--coach-ink) !important;
+}
+
+.coach-dashboard-app [class~="hover:bg-[#1C2333]"]:hover {
+  background-color: var(--coach-bg) !important;
+}
+
+.coach-dashboard-app [class~="from-[#111827]"] {
+  --tw-gradient-from: var(--coach-card) !important;
+  --tw-gradient-to: var(--coach-bg) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+
+.coach-dashboard-app [class~="to-[#0d1f2d]"] {
+  --tw-gradient-to: var(--coach-bg) !important;
+}

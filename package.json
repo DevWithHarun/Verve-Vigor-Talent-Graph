@@ -1,0 +1,63 @@
+{
+  "name": "workspace",
+  "version": "0.0.0",
+  "license": "MIT",
+  "private": true,
+  "workspaces": [
+    "apps/web",
+    "apps/api",
+    "packages/*",
+    "lib/*",
+    "scripts"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=apps/web",
+    "test:messaging": "npm test --workspace=@workspace/messaging",
+    "test:domain": "npm test --workspace=@workspace/domain",
+    "test:contracts": "npm test --workspace=@workspace/contracts",
+    "test:api": "node scripts/run-test-files.mjs apps/api/src",
+    "test:firestore:unit": "node --import tsx --test infra/firebase/firestore.rules.test.ts",
+    "test:firestore": "firebase emulators:exec --project demo-talent-graph --only firestore \"npm run test:firestore:unit\"",
+    "test:unit": "npm run test:api && npm run test:domain && npm run test:contracts && npm run test:messaging",
+    "codegen:api": "npm run codegen --workspace=@workspace/contracts",
+    "dev:frontend": "npm run dev --workspace=apps/web",
+    "dev:backend": "npm run dev --workspace=apps/api",
+    "build": "npm run typecheck && npm run build --workspace=apps/api && npm run build --workspace=apps/web",
+    "typecheck:libs": "tsc --build",
+    "typecheck": "npm run typecheck:libs && npm run typecheck --workspace=apps/api && npm run typecheck --workspace=apps/web",
+    "lint": "eslint apps packages lib scripts infra",
+    "check:boundaries": "depcruise --config .dependency-cruiser.cjs apps/web/src apps/api/src packages/domain/src",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "dependency-cruiser": "^18.9.0",
+    "eslint": "^10.15.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "firebase-tools": "^15.37.0",
+    "globals": "^17.14.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.2",
+    "prettier": "^3.9.6",
+    "tsx": "^4.21.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.74.0"
+  },
+  "dependencies": {
+    "@google/genai": "^2.27.0"
+  },
+  "optionalDependencies": {
+    "@rollup/rollup-linux-x64-gnu": "^4.64.7",
+    "lightningcss-linux-x64-gnu": "^1.33.0"
+  },
+  "allowScripts": {
+    "esbuild@0.18.20": true,
+    "esbuild@0.28.2": true,
+    "esbuild@0.25.12": true,
+    "@firebase/util@1.12.1": true,
+    "@firebase/util@1.15.3": true,
+    "protobufjs@7.6.6": true,
+    "@google/genai@2.32.0": true
+  }
+}

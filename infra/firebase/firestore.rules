@@ -1,0 +1,538 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function isClubOwnerUid(clubId, uid) {
+      return uid == clubId || clubId == 'club_' + uid;
+    }
+
+    function isClubOwner(clubId) {
+      return signedIn() && isClubOwnerUid(clubId, request.auth.uid);
+    }
+
+    function activeClubMember(clubId) {
+      return isClubOwner(clubId)
+        || (
+          signedIn()
+          && exists(/databases/$(database)/documents/club_members/$(request.auth.uid + '_' + clubId))
+          && get(/databases/$(database)/documents/club_members/$(request.auth.uid + '_' + clubId)).data.userId == request.auth.uid
+          && get(/databases/$(database)/documents/club_members/$(request.auth.uid + '_' + clubId)).data.clubId == clubId
+          && get(/databases/$(database)/documents/club_members/$(request.auth.uid + '_' + clubId)).data.status == 'active'
+        );
+    }
+
+    function activeClubAdmin(clubId) {
+      let memberPath = /databases/$(database)/documents/club_members/$(request.auth.uid + '_' + clubId);
+      let authorityPath = /databases/$(database)/documents/club_admins/$(clubId + '_' + request.auth.uid);
+      return signedIn()
+        && exists(memberPath)
+        && exists(authorityPath)
+        && get(memberPath).data.userId == request.auth.uid
+        && get(memberPath).data.clubId == clubId
+        && get(memberPath).data.role == 'admin'
+        && get(memberPath).data.status == 'active'
+        && get(authorityPath).data.userId == request.auth.uid
+        && get(authorityPath).data.clubId == clubId
+        && get(authorityPath).data.role == 'admin'
+        && get(authorityPath).data.status == 'active';
+    }
+
+    function activeClubStaff(clubId) {
+      return isClubOwner(clubId)
+        || activeClubAdmin(clubId)
+        || (
+          activeClubMember(clubId)
+          && get(/databases/$(database)/documents/club_members/$(request.auth.uid + '_' + clubId)).data.role in ['coach', 'assistant_coach', 'analyst', 'gk_coach']
+        );
+    }
+
+    function canManageClub(clubId) {
+      return isClubOwner(clubId) || activeClubAdmin(clubId);
+    }
+
+    function activeAthleteMember(athleteId, clubId) {
+      let memberPath = /databases/$(database)/documents/club_members/$(athleteId + '_' + clubId);
+      return exists(memberPath)
+        && get(memberPath).data.userId == athleteId
+        && get(memberPath).data.clubId == clubId
+        && get(memberPath).data.role == 'athlete'
+        && get(memberPath).data.status == 'active';
+    }
+
+    function validClubMember(memberId, member) {
+      return member.userId is string
+        && member.clubId is string
+        && memberId == member.userId + '_' + member.clubId
+        && member.role in ['admin', 'scout', 'coach', 'analyst', 'assistant_coach', 'gk_coach', 'athlete']
+        && member.status in ['pending', 'active', 'club_invited', 'rejected', 'declined'];
+    }
+
+    function hasAcceptedSquadInvite(athleteId, clubId) {
+      let invitePath = /databases/$(database)/documents/squad_invites/$(athleteId + '_' + clubId);
+      return exists(invitePath)
+        && get(invitePath).data.athleteId == athleteId
+        && get(invitePath).data.clubId == clubId
+        && get(invitePath).data.status == 'pending'
+        && getAfter(invitePath).data.status == 'accepted'
+        && getAfter(invitePath).data.acceptedBy == athleteId;
+    }
+
+    function hasAcceptedClubInvitation(athleteId, clubId) {
+      let memberPath = /databases/$(database)/documents/club_members/$(athleteId + '_' + clubId);
+      return exists(memberPath)
+        && get(memberPath).data.userId == athleteId
+        && get(memberPath).data.clubId == clubId
+        && get(memberPath).data.role == 'athlete'
+        && get(memberPath).data.status == 'club_invited'
+        && getAfter(memberPath).data.status == 'active';
+    }
+
+    function acceptsOwnClubInvitation() {
+      return signedIn()
+        && resource.data.userId == request.auth.uid
+        && resource.data.status == 'club_invited'
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.clubId == resource.data.clubId
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.status in ['active', 'declined']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'acceptedAt', 'declinedAt'
+        ]);
+    }
+
+    function acceptsOwnSquadInvite(memberId) {
+      return signedIn()
+        && resource.data.userId == request.auth.uid
+        && resource.data.role == 'athlete'
+        && resource.data.status == 'pending'
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.clubId == resource.data.clubId
+        && request.resource.data.role == 'athlete'
+        && request.resource.data.status == 'active'
+        && memberId == request.auth.uid + '_' + resource.data.clubId
+        && hasAcceptedSquadInvite(request.auth.uid, resource.data.clubId);
+    }
+
+    function createsOwnSquadMembership(memberId) {
+      return signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.role == 'athlete'
+        && request.resource.data.status == 'active'
+        && memberId == request.auth.uid + '_' + request.resource.data.clubId
+        && hasAcceptedSquadInvite(request.auth.uid, request.resource.data.clubId);
+    }
+
+    function canUpdateAthleteMatchStats(athleteId) {
+      let history = request.resource.data.get('matchHistory', []);
+      return signedIn()
+        && history is list
+        && history.size() > 0
+        && history[history.size() - 1].clubMatchId is string
+        && getAfter(/databases/$(database)/documents/matches/$(history[history.size() - 1].clubMatchId)).data.clubId is string
+        && activeClubStaff(getAfter(/databases/$(database)/documents/matches/$(history[history.size() - 1].clubMatchId)).data.clubId)
+        && (
+          resource.data.get('affiliatedClubId', '') == getAfter(/databases/$(database)/documents/matches/$(history[history.size() - 1].clubMatchId)).data.clubId
+          || activeAthleteMember(
+            athleteId,
+            getAfter(/databases/$(database)/documents/matches/$(history[history.size() - 1].clubMatchId)).data.clubId
+          )
+        )
+        && request.resource.data.get('affiliatedClubId', '') == resource.data.get('affiliatedClubId', '')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'matchHistory',
+          'performanceIndex',
+          'efficiencyIndex',
+          'consistencyIndex',
+          'riskIndex',
+          'talentGraphScore',
+          'compositeScoutingIndex',
+          'metricScores',
+          'readinessTier',
+          'updatedAt'
+        ]);
+    }
+
+    // Users: authenticated users can read; owner or platform admin can write
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow write: if isOwner(uid) || (signedIn() && (
+        request.auth.token.email == 'nzaiharun28@gmail.com' ||
+        request.auth.token.email == 'admin@talentgraph.africa'
+      ));
+    }
+
+    // Public reads: athlete profiles + club profiles are shareable via link
+    // with anyone, including visitors without an account.
+    match /athletes/{uid} {
+      allow read: if true;
+      allow create: if isOwner(uid);
+      allow update: if isOwner(uid) || canUpdateAthleteMatchStats(uid);
+      allow delete: if false;
+
+      match /performance_metrics/{metricId} {
+        allow read: if true;
+        allow create, update: if isOwner(uid);
+        allow delete: if isOwner(uid);
+      }
+
+      match /growth_milestones/{milestoneId} {
+        allow read: if true;
+        allow create, update: if isOwner(uid);
+        allow delete: if isOwner(uid);
+      }
+
+      match /match_statistics/{matchId} {
+        allow read: if true;
+        allow create, update: if isOwner(uid);
+        allow delete: if isOwner(uid);
+      }
+    }
+
+    match /clubs/{clubId} {
+      allow read: if true;
+      allow create: if isClubOwner(clubId)
+        && request.resource.data.uid == clubId
+        && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if canManageClub(clubId)
+        && request.resource.data.uid == resource.data.get('uid', '')
+        && (
+          request.resource.data.get('ownerUid', '') == resource.data.get('ownerUid', '')
+          || (
+            isClubOwner(clubId)
+            && request.resource.data.ownerUid == request.auth.uid
+          )
+        );
+      allow delete: if false;
+
+      match /pendingMembers/{athleteId} {
+        allow read: if signedIn() && (
+          isOwner(athleteId)
+          || canManageClub(clubId)
+        );
+        allow create: if isOwner(athleteId)
+          && request.resource.data.uid == athleteId
+          && request.resource.data.clubId == clubId
+          && request.resource.data.status == 'pending';
+        allow update: if false;
+        allow delete: if canManageClub(clubId);
+      }
+
+      match /squad/{athleteId} {
+        allow read: if signedIn() && activeClubMember(clubId);
+        allow create, update: if canManageClub(clubId)
+          || (
+            isOwner(athleteId)
+            && (
+              hasAcceptedSquadInvite(athleteId, clubId)
+              || hasAcceptedClubInvitation(athleteId, clubId)
+            )
+          );
+        allow delete: if canManageClub(clubId);
+      }
+    }
+
+    match /club_members/{memberId} {
+      allow read: if signedIn() && (
+        resource.data.userId == request.auth.uid
+        || canManageClub(resource.data.clubId)
+        || activeClubMember(resource.data.clubId)
+      );
+      allow create: if validClubMember(memberId, request.resource.data)
+        && (
+          (
+            canManageClub(request.resource.data.clubId)
+            && (
+              request.resource.data.role != 'admin'
+              || isClubOwner(request.resource.data.clubId)
+            )
+          )
+          || (
+            isOwner(request.resource.data.userId)
+            && request.resource.data.role != 'admin'
+            && request.resource.data.status == 'pending'
+            && exists(/databases/$(database)/documents/clubs/$(request.resource.data.clubId))
+          )
+          || createsOwnSquadMembership(memberId)
+        );
+      allow update: if validClubMember(memberId, request.resource.data)
+        && (
+          (
+            canManageClub(resource.data.clubId)
+            && (
+              isClubOwner(resource.data.clubId)
+              || request.resource.data.role != 'admin'
+            )
+          )
+          || acceptsOwnClubInvitation()
+          || acceptsOwnSquadInvite(memberId)
+        )
+        && request.resource.data.clubId == resource.data.clubId
+        && (
+          isClubOwner(resource.data.clubId)
+          || !isClubOwnerUid(resource.data.clubId, resource.data.userId)
+        );
+      allow delete: if canManageClub(resource.data.clubId)
+        && (
+          isClubOwner(resource.data.clubId)
+          || !isClubOwnerUid(resource.data.clubId, resource.data.userId)
+        )
+        || (
+          signedIn()
+          && resource.data.userId == request.auth.uid
+          && resource.data.status in ['pending', 'club_invited']
+        );
+    }
+
+    match /club_admins/{adminId} {
+      allow read: if signedIn() && (
+        resource.data.userId == request.auth.uid
+        || canManageClub(resource.data.clubId)
+      );
+      allow create: if isClubOwner(request.resource.data.clubId)
+        && adminId == request.resource.data.clubId + '_' + request.resource.data.userId
+        && request.resource.data.role == 'admin'
+        && request.resource.data.status == 'active'
+        && request.resource.data.grantedBy == request.auth.uid
+        && getAfter(/databases/$(database)/documents/club_members/$(request.resource.data.userId + '_' + request.resource.data.clubId)).data.role == 'admin'
+        && getAfter(/databases/$(database)/documents/club_members/$(request.resource.data.userId + '_' + request.resource.data.clubId)).data.status == 'active';
+      allow update: if isClubOwner(resource.data.clubId)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.clubId == resource.data.clubId
+        && request.resource.data.role == 'admin'
+        && request.resource.data.status == 'active'
+        && request.resource.data.grantedBy == request.auth.uid;
+      allow delete: if isClubOwner(resource.data.clubId)
+        || activeClubAdmin(resource.data.clubId);
+    }
+
+    match /squad_invites/{inviteId} {
+      allow read: if signedIn() && (
+        resource.data.athleteId == request.auth.uid
+        || activeClubStaff(resource.data.clubId)
+      );
+      allow create: if signedIn()
+        && activeClubStaff(request.resource.data.clubId)
+        && request.resource.data.coachId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && inviteId == request.resource.data.athleteId + '_' + request.resource.data.clubId;
+      allow update: if signedIn() && (
+        activeClubStaff(resource.data.clubId)
+        || (
+          resource.data.athleteId == request.auth.uid
+          && resource.data.status == 'pending'
+          && request.resource.data.athleteId == resource.data.athleteId
+          && request.resource.data.clubId == resource.data.clubId
+          && request.resource.data.status in ['accepted', 'declined']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'status', 'acceptedBy', 'acceptedAt', 'declinedAt'
+          ])
+          && (
+            request.resource.data.status != 'accepted'
+            || request.resource.data.acceptedBy == request.auth.uid
+          )
+        )
+      );
+      allow delete: if signedIn() && activeClubStaff(resource.data.clubId);
+    }
+
+    match /verification_requests/{requestId} {
+      allow read: if signedIn();
+      allow create, update: if signedIn();
+      allow delete: if false;
+    }
+
+    match /verifications/{verificationId} {
+      allow read: if signedIn();
+      allow create, update: if signedIn();
+      allow delete: if false;
+    }
+
+    match /matches/{matchId} {
+      allow read: if signedIn() && activeClubMember(resource.data.clubId);
+      allow create: if signedIn() && activeClubStaff(request.resource.data.clubId);
+      allow update: if signedIn()
+        && activeClubStaff(resource.data.clubId)
+        && request.resource.data.clubId == resource.data.clubId;
+      allow delete: if signedIn() && activeClubStaff(resource.data.clubId);
+    }
+
+    match /schedule_events/{eventId} {
+      allow read: if signedIn() && activeClubMember(resource.data.clubId);
+      allow create: if signedIn() && activeClubStaff(request.resource.data.clubId);
+      allow update: if signedIn()
+        && activeClubStaff(resource.data.clubId)
+        && request.resource.data.clubId == resource.data.clubId;
+      allow delete: if signedIn() && activeClubStaff(resource.data.clubId);
+    }
+
+    match /training_sessions/{sessionId} {
+      allow read: if signedIn() && activeClubMember(resource.data.clubId);
+      allow create: if signedIn() && activeClubStaff(request.resource.data.clubId);
+      allow update: if signedIn()
+        && activeClubStaff(resource.data.clubId)
+        && request.resource.data.clubId == resource.data.clubId;
+      allow delete: if signedIn() && activeClubStaff(resource.data.clubId);
+    }
+
+    match /match_confirmations/{confirmationId} {
+      allow read: if signedIn()
+        && (
+          isOwner(resource.data.athleteId)
+          || activeClubStaff(resource.data.clubId)
+        );
+      allow create: if signedIn() && activeClubStaff(request.resource.data.clubId);
+      allow update: if signedIn()
+        && (
+          (
+            isOwner(resource.data.athleteId)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'status', 'athleteResponse', 'respondedAt', 'resolvedAt', 'disputeNote', 'updatedAt'
+            ])
+          )
+          || (
+            activeClubStaff(resource.data.clubId)
+            && request.resource.data.clubId == resource.data.clubId
+          )
+        );
+      allow delete: if signedIn() && activeClubStaff(resource.data.clubId);
+    }
+
+    match /notifications/{notificationId} {
+      allow read: if signedIn() && activeClubStaff(resource.data.clubId);
+      allow create: if signedIn() && activeClubStaff(request.resource.data.clubId);
+      allow update, delete: if signedIn() && activeClubStaff(resource.data.clubId);
+    }
+
+    match /live_matches/{matchId} {
+      allow read: if signedIn() && activeClubMember(resource.data.clubId);
+      allow create: if signedIn() && activeClubStaff(request.resource.data.clubId);
+      allow update: if signedIn()
+        && activeClubStaff(resource.data.clubId)
+        && request.resource.data.clubId == resource.data.clubId;
+      allow delete: if signedIn() && activeClubStaff(resource.data.clubId);
+    }
+
+    match /live_match_events/{eventId} {
+      allow read: if signedIn()
+        && activeClubMember(get(/databases/$(database)/documents/live_matches/$(resource.data.matchId)).data.clubId);
+      allow create: if signedIn()
+        && activeClubStaff(get(/databases/$(database)/documents/live_matches/$(request.resource.data.matchId)).data.clubId);
+      allow update, delete: if signedIn()
+        && activeClubStaff(get(/databases/$(database)/documents/live_matches/$(resource.data.matchId)).data.clubId);
+    }
+
+    match /notifications/{userId}/items/{itemId} {
+      allow read: if signedIn() && request.auth.uid == userId;
+      allow create: if signedIn() && request.resource.data.actorId == request.auth.uid;
+      allow update, delete: if signedIn() && request.auth.uid == userId;
+    }
+
+    match /feed_posts/{postId} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.authorId == request.auth.uid;
+      allow update: if signedIn();
+      allow delete: if signedIn() && resource.data.authorId == request.auth.uid;
+    }
+
+    match /feed_posts/{postId}/comments/{commentId} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.authorId == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.authorId == request.auth.uid;
+    }
+
+    match /feed_stories/{storyId} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.authorId == request.auth.uid;
+      allow delete: if signedIn() && resource.data.authorId == request.auth.uid;
+    }
+
+    function conversationAccessible(conversationId) {
+      let conversation = get(/databases/$(database)/documents/conversations/$(conversationId)).data;
+      return signedIn()
+        && (request.auth.uid in conversation.get('memberIds', [])
+          || request.auth.uid in conversation.get('supervisorIds', []));
+    }
+
+    function validMessageText() {
+      return request.resource.data.text is string
+        && request.resource.data.text.size() >= 1
+        && request.resource.data.text.size() <= 2000;
+    }
+
+    match /conversations/{conversationId} {
+      allow read: if conversationAccessible(conversationId);
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        allow read: if conversationAccessible(conversationId);
+        allow create: if signedIn()
+          && validMessageText()
+          && request.resource.data.senderId == request.auth.uid
+          && request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.memberIds
+          && (get(/databases/$(database)/documents/conversations/$(conversationId)).data.status == 'active'
+            || (get(/databases/$(database)/documents/conversations/$(conversationId)).data.status == 'pending'
+              && get(/databases/$(database)/documents/conversations/$(conversationId)).data.requesterId == request.auth.uid));
+        allow update, delete: if false;
+      }
+    }
+
+    match /userInbox/{uid}/items/{conversationId} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update, delete: if false;
+    }
+
+    match /blocks/{uid}/blocked/{otherUid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid;
+      allow update, delete: if false;
+    }
+
+    match /reports/{reportId} {
+      allow read: if false;
+      allow create: if signedIn() && request.resource.data.reporterId == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    match /auditLog/{auditId} {
+      allow read, write: if false;
+    }
+
+    // Support tickets: anyone can create/read (for landing page bot & tracking); admin can manage
+    match /support_tickets/{ticketId} {
+      allow read: if true;
+      allow create: if true;
+      allow update: if signedIn();
+      allow delete: if signedIn();
+
+      match /messages/{messageId} {
+        allow read: if true;
+        allow create: if true;
+        allow update: if signedIn();
+        allow delete: if signedIn();
+      }
+
+      match /internalNotes/{noteId} {
+        allow read: if signedIn();
+        allow create: if signedIn();
+        allow update: if signedIn();
+        allow delete: if signedIn();
+      }
+    }
+
+    // Firebase Trigger Email extension / mail queue: allow creation of ticket confirmation and tracking emails
+    match /mail/{mailId} {
+      allow create: if true;
+      allow read, update, delete: if signedIn();
+    }
+
+  }
+}

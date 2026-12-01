@@ -1,0 +1,23 @@
+version: 1
+# Existing Amplify apps must set AMPLIFY_MONOREPO_APP_ROOT=apps/web in the console.
+applications:
+  - appRoot: apps/web
+    env:
+      variables:
+        AMPLIFY_MONOREPO_APP_ROOT: apps/web
+    frontend:
+      buildPath: /
+      phases:
+        preBuild:
+          commands:
+            - npm ci --include=optional
+        build:
+          commands:
+            - npm run build --workspace=apps/web
+      artifacts:
+        baseDirectory: apps/web/dist/public
+        files:
+          - "**/*"
+      cache:
+        paths:
+          - node_modules/**/*

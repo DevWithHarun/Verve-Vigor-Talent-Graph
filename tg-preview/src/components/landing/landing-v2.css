@@ -1,0 +1,25 @@
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=swap');
+
+.tg-landing {
+  --tg-bg: #06141c;
+  --tg-bg2: #08202a;
+  --tg-card: #0a2530;
+  --tg-line: rgba(45, 226, 195, 0.18);
+  --tg-teal: #2de2c3;
+  --tg-text: #ffffff;
+  --tg-muted: #a9bcc4;
+  background: var(--tg-bg);
+  color: var(--tg-text);
+  font-family: var(--font-body, 'Inter', sans-serif);
+  overflow-x: hidden;
+}
+.tg-landing .tg-heading { font-family: var(--font-heading, 'Sora', sans-serif); }
+.tg-landing .tg-script { font-family: 'Caveat', cursive; }
+.tg-landing a { text-decoration: none; }
+.tg-landing :focus-visible { outline: 2px solid var(--tg-teal); outline-offset: 3px; }
+.tg-landing .tg-card-photo { transition: transform 0.5s ease; }
+.tg-landing .tg-card:hover .tg-card-photo { transform: scale(1.05); }
+@media (prefers-reduced-motion: reduce) {
+  .tg-landing .tg-card-photo { transition: none; }
+  .tg-landing .tg-card:hover .tg-card-photo { transform: none; }
+}

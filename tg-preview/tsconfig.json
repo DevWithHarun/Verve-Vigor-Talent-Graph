@@ -1,0 +1,1 @@
+{ "compilerOptions": { "target": "ES2022", "module": "ESNext", "moduleResolution": "bundler", "jsx": "react-jsx", "strict": true, "skipLibCheck": true, "baseUrl": ".", "paths": { "@/components/landing/support-bot": ["src/stubs/support-bot.tsx"], "@/components/landing/auth-modal": ["src/stubs/auth-modal.tsx"], "@/*": ["src/*"] } }, "include": ["src"] }
