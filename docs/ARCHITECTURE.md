@@ -1,7 +1,7 @@
 # Talent Graph Kenya — Technical Architecture
 
 **Document type:** System Design & Engineering Reference  
-**Platform:** [halearnedbaddy/Talent-graph](https://github.com/DevWithHarun/Talent-graph)  
+**Platform:** [DevWithHarun/Verve-Vigor-Talent-graph](https://github.com/DevWithHarun/Verve-Vigor-Talent-graph)  
 **Stack:** Next.js 16 · Firebase · TypeScript · Google Gemini AI
 
 ---
