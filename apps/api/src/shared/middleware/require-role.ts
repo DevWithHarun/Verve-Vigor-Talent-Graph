@@ -11,12 +11,6 @@ export interface RoleRepository {
   getRole(uid: string): Promise<string | null>;
 }
 
-declare module 'express-serve-static-core' {
-  interface Locals {
-    authUser?: AuthenticatedUser;
-  }
-}
-
 class FirebaseRoleRepository implements RoleRepository {
   async verifyToken(token: string) {
     try {
