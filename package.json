@@ -1,3 +1,4 @@
+
 {
   "name": "workspace",
   "version": "0.0.0",
@@ -29,6 +30,10 @@
     "check:boundaries": "depcruise --config .dependency-cruiser.cjs apps/web/src apps/api/src packages/domain/src",
     "prepare": "husky"
   },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx}": "eslint --fix",
+    "*.{json,yml,yaml,md}": "prettier --write"
+  },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@firebase/rules-unit-testing": "^4.0.1",
@@ -36,7 +41,6 @@
     "eslint": "^10.15.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "firebase-tools": "^15.37.0",
-    "globals": "^17.14.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.2",
     "prettier": "^3.9.6",
