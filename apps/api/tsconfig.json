@@ -12,7 +12,7 @@
     "resolveJsonModule": true,
     "declaration": false,
     "sourceMap": true,
-    "types": ["node"]
+    "types": ["node", "express"]
   },
   "include": ["src/**/*.ts"]
 }
