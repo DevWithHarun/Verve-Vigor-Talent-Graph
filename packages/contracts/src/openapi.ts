@@ -1,4 +1,6 @@
+
 import { OpenAPIRegistry, OpenApiGeneratorV3, extendZodWithOpenApi } from '@asteasolutions/zod-to-openapi';
+import type { OpenAPIObject } from 'openapi3-ts/oas30';
 import { z } from 'zod';
 import {
   AnnouncementSchema,
@@ -32,6 +34,7 @@ import {
 extendZodWithOpenApi(z);
 
 const registry = new OpenAPIRegistry();
+
 const schemas = {
   Announcement: registry.register('Announcement', AnnouncementSchema),
   ApiErrorResponse: registry.register('ApiErrorResponse', ApiErrorResponseSchema),
@@ -62,6 +65,7 @@ const schemas = {
 };
 
 type Method = 'get' | 'post' | 'put' | 'patch';
+
 interface EndpointOptions {
   body?: z.ZodType;
   params?: z.ZodObject<z.ZodRawShape>;
@@ -77,9 +81,11 @@ function registerEndpoint(method: Method, path: string, options: EndpointOptions
     description: 'Successful response',
     content: { 'application/json': { schema: options.response ?? schemas.JsonObject } },
   };
+
   const responses: Record<string, typeof response> = {
     [options.status ?? 200]: response,
   };
+
   for (const status of options.errorStatuses ?? []) {
     responses[status] = {
       description: 'Error response',
@@ -92,12 +98,16 @@ function registerEndpoint(method: Method, path: string, options: EndpointOptions
     path,
     tags: [options.tag],
     summary: options.summary,
-    ...(options.params || options.body ? {
-      request: {
-        ...(options.params ? { params: options.params } : {}),
-        ...(options.body ? { body: { content: { 'application/json': { schema: options.body } } } } : {}),
-      },
-    } : {}),
+    ...(options.params || options.body
+      ? {
+          request: {
+            ...(options.params ? { params: options.params } : {}),
+            ...(options.body
+              ? { body: { content: { 'application/json': { schema: options.body } } } }
+              : {}),
+          },
+        }
+      : {}),
     responses,
   });
 }
@@ -141,8 +151,9 @@ registerEndpoint('post', '/messaging/messages/delete', { body: schemas.SoftDelet
 registerEndpoint('post', '/messaging/announcements', { body: schemas.Announcement, response: schemas.ConversationIdResponse, errorStatuses: [400, 401, 403], status: 201, tag: 'messaging', summary: 'Create a club announcement' });
 registerEndpoint('post', '/messaging/call-ups', { body: schemas.CallUp, response: schemas.ConversationIdResponse, errorStatuses: [400, 401, 403], status: 201, tag: 'messaging', summary: 'Send a fixture call-up' });
 
-export function createOpenApiDocument() {
+export function createOpenApiDocument(): OpenAPIObject {
   const generator = new OpenApiGeneratorV3(registry.definitions);
+
   return generator.generateDocument({
     openapi: '3.0.0',
     info: {
@@ -152,4 +163,5 @@ export function createOpenApiDocument() {
     },
     servers: [{ url: '/api', description: 'API base path' }],
   });
-}
+                                        }
+  
