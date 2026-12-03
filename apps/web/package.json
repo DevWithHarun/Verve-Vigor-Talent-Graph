@@ -77,9 +77,9 @@
     "zod": "^3.25.76"
   },
   "dependencies": {
-    "@workspace/api-client": "0.0.0",
-    "@workspace/messaging": "0.0.0",
-    "@workspace/domain": "0.0.0",
+    "@workspace/api-client": "workspace:*",
+    "@workspace/messaging": "workspace:*",
+    "@workspace/domain": "workspace:*",
     "@aparajita/capacitor-biometric-auth": "^10.0.0",
     "@capacitor/android": "^8.5.1",
     "@capacitor/app": "^8.1.1",

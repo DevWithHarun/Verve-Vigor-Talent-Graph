@@ -15,8 +15,9 @@
   },
   "dependencies": {
     "@asteasolutions/zod-to-openapi": "^7.3.4",
-    "@workspace/domain": "0.0.0",
-    "@workspace/messaging": "0.0.0",
+    "@workspace/domain": "workspace:*",
+    "@workspace/messaging": "workspace:*",
+    "openapi3-ts": "^4.6.2",
     "yaml": "^2.8.1",
     "zod": "^3.25.76"
   },
